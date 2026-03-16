@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Blog Application</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
+</head>
+<body>
+    <div id ="loader">
+        <canvas id = "canvas" widht = "300" height="300"></canvas>
+    </div>
+
+    <div id = "main-content">
+        <%- include("../partials/navbar.ejs") %>
+
+        <section class="container">
+            <%- body %>
+         </section>
+         
+
+         <%- include("../partials/footer") %>
+
+        
+    </div>
+    
+
+
+    
+    
+    
+    <script type="module" src="/app.js"></script>
+</body>
+</html>

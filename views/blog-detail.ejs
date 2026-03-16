@@ -1,0 +1,26 @@
+
+    <article class="blog-detail">
+
+    <h1><%= blog.title %></h1>
+    <p><strong>Author:</strong> <%= blog.author %></p>
+    <p><strong>Date:</strong> <%= blog.createdAt %></p>
+    <hr>
+    <p><%= blog.content %></p>
+
+    <div class="blog-actions ">
+
+    <a href ="/blogs/edit/<%= blog.id %>">
+        <button class = "action-btn" id="createBtn">Edit Blog</button>        
+    </a>
+
+    <form id="delete-blog-form" action="/blogs/delete/<%=blog.id%>" method="POST">
+    <button type="submit" class="action-btn delete-btn" id="deleteForm">Delete</button>
+</form>
+
+<audio id="delete-sound" src="/sounds/delete-effect.mp3" preload="auto"></audio>
+
+
+    </div>
+
+    </article>
+

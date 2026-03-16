@@ -1,0 +1,11 @@
+<h1>Edit Blog</h1>
+<form action="/blogs/update/<%= blog.id %>" method="POST">
+    <label>Title</label>
+    <input type ="text" name = "title" value="<%= blog.title %>" required>
+    <label>Author</label>
+    <input type ="text" name ="author" value="<%= blog.author %>" required>
+    <label>Content</label>
+    <textarea name ="content" rows = "6" required><%= blog.content %></textarea>
+        <br><br>
+    <button type = "submit">Update Blog</button>
+</form>
