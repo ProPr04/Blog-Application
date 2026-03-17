@@ -326,6 +326,8 @@ footer {
     border:none;
     margin:0;
 }
+
+/* Loader */
 #loader{
     position: fixed;
     top:0;
@@ -340,4 +342,38 @@ footer {
 }
 #main-content{
     display: none;
+}
+
+/* Scroll-Bar */
+
+.quote-bar{
+width:100%;
+background:white;
+border-bottom:2px solid #e0e0e0;
+overflow:hidden;
+padding:10px 0;
+}
+
+.quote-track{
+display:flex;
+white-space:nowrap;
+}
+
+.quote-text{
+display: inline-block;
+white-space: nowrap;
+color:#1a73e8;
+font-weight:600;
+font-size:16px;
+padding-left:100%;
+animation:scrollQuote 18s linear infinite;
+}
+
+@keyframes scrollQuote{
+0%{
+transform:translateX(0);
+}
+100%{
+transform:translateX(-100%);
+}
 }

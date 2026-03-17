@@ -1,5 +1,7 @@
 import express from "express";
+
 const router = express.Router();
+
 
 
 
@@ -42,14 +44,40 @@ Blog Object Structure:
 */
 
 // Home Page
-router.get('/', (req, res) => {
+router.get('/', async (req, res) => {
     const pinnedBlogs = blogs.slice(0, 3);
+
+    let quote = "Stay motivated and keep building.";
+
+     try {
+
+    const response = await axios.get(
+      "https://quotes-inspirational-quotes-motivational-quotes.p.rapidapi.com/quote",
+      {
+        params: { token: "ipworld.info" },
+        headers: {
+          "x-rapidapi-key": "a72e75cda2msh7305a6fce4940dap138673jsna44fa8fe9609",
+          "x-rapidapi-host":
+            "quotes-inspirational-quotes-motivational-quotes.p.rapidapi.com",
+        },
+      }
+    );
+    // console.log(response);
+    // console.log(quote);
+    quote = response.data.text; 
+    console.log(quote);
+
+  } catch (error) {
+    console.log("Quote API error:", error.message);
+  }
 
     res.render('index', {
         title: 'Home',
         blogs: blogs,
-        pinnedBlogs: pinnedBlogs
+        pinnedBlogs: pinnedBlogs,
+        quote: quote
     });
+
 });
 
 // All Blogs Page
@@ -143,4 +171,39 @@ router.post("/blogs/delete/:id", (req,res) => {
     res.redirect("/blogs");
 });
 
+//API call
+
+
+
+import axios from "axios";
+
+router.get("/", async (req, res) => {
+
+  let quote = "Stay motivated and keep building.";
+
+  try {
+
+    const response = await axios.get(
+      "https://quotes-inspirational-quotes-motivational-quotes.p.rapidapi.com/quote",
+      {
+        params: { token: "ipworld.info" },
+        headers: {
+          "x-rapidapi-key": "a72e75cda2msh7305a6fce4940dap138673jsna44fa8fe9609",
+          "x-rapidapi-host":
+            "quotes-inspirational-quotes-motivational-quotes.p.rapidapi.com",
+        },
+      }
+    );
+    // console.log(response);
+    // console.log(quote);
+    quote = response.data.text; 
+    // console.log(quote);
+
+  } catch (error) {
+    console.log("Quote API error:", error.message);
+  }
+
+  res.render("index", { quote });
+
+});
 export default router;
