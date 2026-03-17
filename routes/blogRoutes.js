@@ -62,9 +62,7 @@ router.get('/', async (req, res) => {
         },
       }
     );
-    // console.log(response);
-    // console.log(quote);
-    quote = response.data.text; 
+    quote = response.data.text+"  -"+response.data.author; 
     console.log(quote);
 
   } catch (error) {
