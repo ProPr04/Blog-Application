@@ -9,7 +9,7 @@
     <% pinnedBlogs.forEach(blog => { %>
         <article class="blog-card">
             <h3><%= blog.title %></h3>
-            <p><%= blog.content.substring(0,100) %>...</p>
+            <p><%= blog.content.split(" ").slice(0,120).join(" ") %>...</p>
             <a href="/blogs/<%= blog.id %>">Read More</a>
         </article> 
     <% }) %>
@@ -23,7 +23,7 @@
     <% blogs.forEach(blog => { %>
         <article class="blog-item">
             <h3><%= blog.title %></h3>
-            <p><%= blog.content.substring(0,120) %>...</p>
+            <p><%= blog.content.split(" ").slice(0,120).join(" ") %>...</p>
             <a href="/blogs/<%= blog.id %>">Read More</a>
         </article>
     <% }) %>

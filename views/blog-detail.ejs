@@ -3,7 +3,7 @@
 
     <h1><%= blog.title %></h1>
     <p><strong>Author:</strong> <%= blog.author %></p>
-    <p><strong>Date:</strong> <%= blog.createdAt %></p>
+    <p><strong>Date:</strong> <%= blog.created_at %></p>
     <hr>
     <p><%= blog.content %></p>
 
@@ -15,9 +15,15 @@
 
     <form id="delete-blog-form" action="/blogs/delete/<%=blog.id%>" method="POST">
     <button type="submit" class="action-btn delete-btn" id="deleteForm">Delete</button>
-</form>
+    </form>
+    <form action="/blogs/pin/<%=blog.id%>" method ="POST">
+        <button type = "submit">
+          <% console.log(blog.pinned) %>  
+            <%= blog.pinned ? "Unpin Blog" : "Pin Blog" %>
+        </button>
+    </form>
 
-<audio id="delete-sound" src="/sounds/delete-effect.mp3" preload="auto"></audio>
+
 
 
     </div>

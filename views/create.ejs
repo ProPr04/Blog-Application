@@ -1,7 +1,7 @@
 <h2>Create New Blog</h2>
 
 <form action="/create" method="POST">
-
+   
     <div>
         <label>Title</label>
         <input type="text" name="title" required>
@@ -16,6 +16,11 @@
     <div>
         <label>Content</label>
         <textarea name="content" rows="8" required></textarea>
+    </div>
+
+    <div class="pin-container">
+        
+         <label class="pin-label"><input type ="checkbox" name="pinned"><span>Pin This Blog</span></label>
     </div>
 
     <button type="submit">Publish</button>

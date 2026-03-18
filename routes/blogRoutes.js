@@ -1,36 +1,39 @@
 import express from "express";
+import pool from "../db.js";
 
 const router = express.Router();
 
 
 
 
+
+
 // In-memory storage
-let blogs = [
-    {
-        id: "1",
-        title: "First Blog",
-        author: "Admin",
-        content: "This is the first blog content.",
-        createdAt: "24 Feb 2026"
-    },
-    {
-        id: "2",
-        title: "Second Blog",
-        author: "Admin",
-        content: "This is the second blog content.",
-        createdAt: "24 Feb 2026"
-    },
-    {
-        id: "3",
-        title: "Third Blog",
-        author: "Admin",
-        content: "This is the third blog content.",
-        createdAt: "24 Feb 2026"
-    }
+// let blogs = [
+//     {
+//         id: "1",
+//         title: "First Blog",
+//         author: "Admin",
+//         content: "This is the first blog content.",
+//         createdAt: "24 Feb 2026"
+//     },
+//     {
+//         id: "2",
+//         title: "Second Blog",
+//         author: "Admin",
+//         content: "This is the second blog content.",
+//         createdAt: "24 Feb 2026"
+//     },
+//     {
+//         id: "3",
+//         title: "Third Blog",
+//         author: "Admin",
+//         content: "This is the third blog content.",
+//         createdAt: "24 Feb 2026"
+//     }
     
     
-];
+// ];
 
 /*
 Blog Object Structure:
@@ -45,8 +48,9 @@ Blog Object Structure:
 
 // Home Page
 router.get('/', async (req, res) => {
-    const pinnedBlogs = blogs.slice(0, 3);
-
+    const pinnedResult = await pool.query("SELECT * FROM blogs WHERE pinned = true ORDER BY created_at DESC LIMIT 3");
+    const allbogsResult = await pool.query("SELECT * FROM blogs ORDER BY created_at DESC");
+    
     let quote = "Stay motivated and keep building.";
 
      try {
@@ -63,7 +67,7 @@ router.get('/', async (req, res) => {
       }
     );
     quote = response.data.text+"  -"+response.data.author; 
-    console.log(quote);
+    // console.log(quote);
 
   } catch (error) {
     console.log("Quote API error:", error.message);
@@ -71,18 +75,19 @@ router.get('/', async (req, res) => {
 
     res.render('index', {
         title: 'Home',
-        blogs: blogs,
-        pinnedBlogs: pinnedBlogs,
+        blogs: allbogsResult.rows,
+        pinnedBlogs: pinnedResult.rows,
         quote: quote
     });
 
 });
 
 // All Blogs Page
-router.get('/blogs', (req, res) => {
+router.get('/blogs', async (req, res) => {
+    const result = await pool.query("SELECT * FROM blogs ORDER BY created_at DESC");
     res.render('blogs', {
         title: 'All Blogs',
-        blogs: blogs
+        blogs: result.rows
     });
 });
 
@@ -90,82 +95,54 @@ router.get('/blogs', (req, res) => {
 router.get('/create', (req, res) => {
     res.render('create',{
         title: 'Create Blog'
+        
     });
 });
 
 // Handle Blog Creation
-router.post('/create', (req, res) => {
+router.post('/create', async(req, res) => {
     const { title, author, content } = req.body;
-
-    // Basic validation
-    if (!title || !author || !content) {
-        return res.status(400).send('All fields are required');
-    }
-
-    const newBlog = {
-        id: Date.now().toString(),
-        title,
-        author,
-        content,
-        createdAt: new Date().toLocaleDateString()
-    };
-
-    // Add newest blog at beginning
-    blogs.unshift(newBlog);
-
+    // console.log(req.body.pinned);
+    const pinned = req.body.pinned ? true: false;
+    // console.log(pinned);
+    await pool.query("INSERT INTO blogs (title, author, content, pinned) VALUES ($1, $2, $3, $4,)",[title,author,content,pinned]);
+    
     res.redirect('/');
 });
 
 // Blog Detail Page
-router.get('/blogs/:id', (req, res) => {
-    const blog = blogs.find(b => b.id === req.params.id);
-
-    if (!blog) {
-        return res.status(404).send('Blog not found');
-    }
-
-    res.render('blog-detail', {
-        title: blog.title,
-        blog: blog
-    });
+router.get('/blogs/:id', async(req, res) => {
+    const id = req.params.id;
+    const result = await pool.query("SELECT * FROM blogs WHERE id = $1",[id]);
+    console.log(result.rows[0]);
+    res.render("blog-detail",{blog:result.rows[0]});
+    
 });
 
 //Update the Post
-router.get("/blogs/edit/:id", (req,res) => {
-    const blog = blogs.find(b => b.id === req.params.id);
+router.get("/blogs/edit/:id", async (req,res) => {
+    const id = req.params.id;
+    const blog = await pool.query("SELECT * FROM blogs WHERE id = $1",[id]);
 
     if (!blog) {
         return res.status(404).send('Blog not found');
     }
-    res.render("blog-edit",{blog});
+    
+    res.render("blog-edit",{blog:blog.rows[0]});
 
 });
-router.post("/blogs/update/:id",(req,res) =>{
+router.post("/blogs/update/:id",async (req,res) =>{
     const id = req.params.id;
-    const blog = blogs.find(b => b.id === req.params.id);
-
-    if (!blog) {
-        return res.status(404).send('Blog not found');
-    }
-    blog.title = req.body.title;
-    blog.content = req.body.content;
-    blog.createdAt = new Date().toLocaleDateString();
-
-    res.redirect("/blogs/"+id);
-
+    const {title, content, author} = req.body;
+    console.log(req.body)
+    await pool.query("UPDATE blogs SET title = $1, content = $2,author =$4  WHERE id = $3",[title,content,id,author]);    
+    res.redirect("/blogs");
 });
 
 // Delete the Blog
-router.post("/blogs/delete/:id", (req,res) => {
+router.post("/blogs/delete/:id", async (req,res) => {
     const id = req.params.id;
-    console.log(id);
-    const index = blogs.findIndex(b => b.id == id);
-    console.log(index);
-    if(index ===-1){
-        res.send("Blog is not found");
-        res.redirect("/blogs");
-    }
-    blogs.splice(index,1);
+    await pool.query("DELETE FROM blogs WHERE id = $1",[id]);
     res.redirect("/blogs");
 });
 
@@ -203,5 +180,18 @@ router.get("/", async (req, res) => {
 
   res.render("index", { quote });
 
+});
+
+//Pin unpin Route
+router.post("/blogs/pin/:id", async (req,res)=>{
+    const id = req.params.id;
+    const pinnedCount = await pool.query("SELECT COUNT(*) FROM blogs WHERE pinned = true");
+    console.log(pinnedCount);
+    if (pinnedCount.rows[0].count >= 3){
+        return res.send("Only 3 blogs can be Pinned");
+
+    }
+    await pool.query("UPDATE blogs SET pinned = NOT pinned Where id = $1",[id]);
+    res.redirect("/");
 });
 export default router;
