@@ -7,7 +7,16 @@
         </div>
 
         <div class="logo">
-            <h2>MyBlog</h2>
+            <% if(!userId && locals.btn === "landing"){ %>
+            <a href ="/sign-up"> 
+                <button class ="action-btn blog-actions signup">Sign-Up</button>
+            </a>
+            <a href ="/login">
+                <button class ="action-btn blog-actions">Login</button>  
+            </a>
+            <% } %>
+            
+            <h2><a href="/">MyBlog</a></h2>
         </div>
     </nav>
 </header>
@@ -18,8 +27,15 @@
 <!-- Sidebar -->
 <aside class="sidebar" id="sidebar">
     <ul>
-        <li><a href="/">Home</a></li>
-        <li><a href="/blogs">All Blogs</a></li>
-        <li><a href="/create">Create Blog</a></li>
+        <% if(!userId && locals.page === "unauthorised"){ %>
+            <li><a href="/Sign-Up">Sign-Up</a></li>
+            <li><a href="/Login">Login</a></li>
+        <% } else { %>
+            <li><a href="/home">Home</a></li>
+            <li><a href="/blogs">Blogs</a></li>
+            <li><a href="/Create">Create</a></li>
+            <li><a href="/logout">Logout</a></li>
+        <% } %>
+
     </ul>
 </aside>
