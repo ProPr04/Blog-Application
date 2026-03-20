@@ -427,7 +427,7 @@ transform:translateX(-100%);
 .search-form input{
     padding: 6px;
     border-radius: 6px;
-    width: 600px;
+    max-width: 600px;
     
 }
 .search-form button{

@@ -18,7 +18,7 @@
             <a href ="/sign-up"> 
                 <button class ="action-btn blog-actions signup">Sign-Up</button>
             </a>
-            <a href ="/login">
+            <a href ="/login" data-sound-click="load">
                 <button class ="action-btn blog-actions">Login</button>  
             </a>
             <% } %>
@@ -36,7 +36,7 @@
     <ul>
         <% if(!userId && locals.page === "unauthorised"){ %>
             <li><a href="/Sign-Up">Sign-Up</a></li>
-            <li><a href="/Login">Login</a></li>
+            <li><a href="/Login" data-sound-click="load">Login</a></li>
         <% } else { %>
             <li><a href="/home">Home</a></li>
             <li><a href="/blogs">Blogs</a></li>

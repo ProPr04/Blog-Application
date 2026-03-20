@@ -3,6 +3,8 @@ import pool from "../db.js";
 import bcrypt from "bcrypt";
 import { isAuthenticated } from "../middleware/auth.js";
 const router = express.Router();
+const rapidApiKey = process.env.RAPIDAPI_KEY;
+const rapidApiHost = "quotes-inspirational-quotes-motivational-quotes.p.rapidapi.com";
 
 
 
@@ -62,9 +64,8 @@ router.get('/home',isAuthenticated, async (req, res) => {
       {
         params: { token: "ipworld.info" },
         headers: {
-          "x-rapidapi-key": "a72e75cda2msh7305a6fce4940dap138673jsna44fa8fe9609",
-          "x-rapidapi-host":
-            "quotes-inspirational-quotes-motivational-quotes.p.rapidapi.com",
+          "x-rapidapi-key": rapidApiKey,
+          "x-rapidapi-host": rapidApiHost,
         },
       }
     );
@@ -183,9 +184,8 @@ router.get("/home",isAuthenticated, async (req, res) => {
       {
         params: { token: "ipworld.info" },
         headers: {
-          "x-rapidapi-key": "a72e75cda2msh7305a6fce4940dap138673jsna44fa8fe9609",
-          "x-rapidapi-host":
-            "quotes-inspirational-quotes-motivational-quotes.p.rapidapi.com",
+          "x-rapidapi-key": rapidApiKey,
+          "x-rapidapi-host": rapidApiHost,
         },
       }
     );
@@ -226,9 +226,8 @@ router.get("/",async (req,res)=>{
       {
         params: { token: "ipworld.info" },
         headers: {
-          "x-rapidapi-key": "a72e75cda2msh7305a6fce4940dap138673jsna44fa8fe9609",
-          "x-rapidapi-host":
-            "quotes-inspirational-quotes-motivational-quotes.p.rapidapi.com",
+          "x-rapidapi-key": rapidApiKey,
+          "x-rapidapi-host": rapidApiHost,
         },
       }
     );

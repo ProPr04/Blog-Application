@@ -13,7 +13,7 @@
         <button class = "action-btn" id="createBtn">Edit Blog</button>        
     </a>
 
-    <form id="delete-blog-form" action="/blogs/delete/<%=blog.id%>" method="POST">
+    <form id="delete-blog-form" action="/blogs/delete/<%=blog.id%>" method="POST" data-sound-submit="delete">
     <button type="submit" class="action-btn delete-btn" id="deleteForm">Delete</button>
     </form>
     <form action="/blogs/pin/<%=blog.id%>" method ="POST">
