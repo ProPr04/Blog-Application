@@ -418,3 +418,44 @@ transform:translateX(-100%);
     color:white;
 }
 
+.search-form{
+    display: flex;
+    gap: 8px;
+    position: absolute;
+    left: 150px;
+}
+.search-form input{
+    padding: 6px;
+    border-radius: 6px;
+    width: 600px;
+    
+}
+.search-form button{
+    padding: 6px 10px;
+    background-color: blue;
+    color: white;
+    border: none;
+    border-radius: 6px;
+}
+.search-result{
+    font-weight: 900;
+    color: blue;
+}
+.pagination{
+    margin-top:20px;
+    display: flex;
+    gap: 15px;
+    align-items: center;
+}
+.pagination a{
+    padding: 6px 12px;
+    background-color: white;
+    color: blue;
+    border-radius: 5px;
+    text-decoration: none;
+}
+.pagination a:hover{
+    background-color: blue;
+    color: white;
+}
+

@@ -1,5 +1,10 @@
 <h2>All Blogs</h2>
-
+<% if(searchQuery){ %>
+    <h3>Search Results for <span class="search-result" ><%= searchQuery %></span></h3>
+<% } %>
+<% if(blogs.length===0){ %>
+    <p>No Blogs Found</p>
+<% } %>
 <div class="blog-container">
     <% blogs.forEach(blog => { %>
         <article class="blog-card">
@@ -8,4 +13,13 @@
             <a href="/blogs/<%= blog.id %>">Read More</a>
         </article>
     <% }) %>
+</div>
+<div class="pagination">
+    <% if(currentPage > 1){ %>
+        <a href ="/blogs?page=<%= currentPage-1%>">Previous</a>
+    <% } %>
+    <span>Page <%= currentPage %> of <%= totalpages %> </span>
+    <% if(currentPage<totalpages){%>
+        <a href="/blogs?page=<%= currentPage+1 %>">Next</a>
+    <% } %>
 </div>

@@ -49,7 +49,7 @@ Blog Object Structure:
 */
 
 // Home Page
-router.get('/home', isAuthenticated, async (req, res) => {
+router.get('/home',isAuthenticated, async (req, res) => {
     const pinnedResult = await pool.query("SELECT * FROM blogs WHERE pinned = true ORDER BY created_at DESC LIMIT 3");
     const allbogsResult = await pool.query("SELECT * FROM blogs ORDER BY created_at DESC");
     
@@ -79,18 +79,36 @@ router.get('/home', isAuthenticated, async (req, res) => {
         title: 'Home',
         blogs: allbogsResult.rows,
         pinnedBlogs: pinnedResult.rows,
-        quote: quote
+        quote: quote,
+        page:"home"
     });
 
 });
 
 // All Blogs Page
 router.get('/blogs',isAuthenticated, async (req, res) => {
-    const result = await pool.query("SELECT * FROM blogs ORDER BY created_at DESC");
-    res.render('blogs', {
+    const page = parseInt(req.query.page) || 1;
+    // console.log(page);
+    // console.log(req.query);
+    const limit = 5;
+    const offset = ( page-1 ) * limit;
+    try{
+      const result = await pool.query("SELECT * FROM blogs ORDER BY created_at DESC LIMIT $1 OFFSET $2",[limit,offset]);
+      const countResult = await pool.query("SELECT COUNT(*) FROM blogs");
+      const totalblogs = parseInt(countResult.rows[0].count);
+      const totalpages = Math.ceil(totalblogs/limit);
+      res.render('blogs', {
         title: 'All Blogs',
-        blogs: result.rows
+        blogs: result.rows,
+        searchQuery: false,
+        currentPage:page,
+        totalpages:totalpages
     });
+    } catch(err){
+      console.error(err);
+      res.send("Error Landing Blogs");
+    }
+    
 });
 
 // Create Blog Page
@@ -106,7 +124,8 @@ router.post('/create',isAuthenticated, async(req, res) => {
     // console.log(req.body.pinned);
     const pinned = req.body.pinned ? true: false;
     // console.log(pinned);
-    await pool.query("INSERT INTO blogs (title, author, content, pinned) VALUES ($1, $2, $3, $4,)",[title,author,content,pinned]);
+    await pool.query(
+      "INSERT INTO blogs (title, author, content, pinned) VALUES ($1, $2, $3, $4)",[title,author,content,pinned]);
     
     res.redirect('/home');
 });
@@ -115,7 +134,7 @@ router.post('/create',isAuthenticated, async(req, res) => {
 router.get('/blogs/:id',isAuthenticated, async(req, res) => {
     const id = req.params.id;
     const result = await pool.query("SELECT * FROM blogs WHERE id = $1",[id]);
-    console.log(result.rows[0]);
+    // console.log(result.rows[0]);
     res.render("blog-detail",{blog:result.rows[0]});
     
 });
@@ -152,7 +171,6 @@ router.post("/blogs/delete/:id",isAuthenticated, async (req,res) => {
 
 
 import axios from "axios";
-import { runInContext } from "vm";
 
 router.get("/home",isAuthenticated, async (req, res) => {
 
@@ -188,7 +206,7 @@ router.get("/home",isAuthenticated, async (req, res) => {
 router.post("/blogs/pin/:id",isAuthenticated, async (req,res)=>{
     const id = req.params.id;
     const pinnedCount = await pool.query("SELECT COUNT(*) FROM blogs WHERE pinned = true");
-    console.log(pinnedCount);
+    // console.log(pinnedCount);
     if (pinnedCount.rows[0].count >= 3){
         return res.send("Only 3 blogs can be Pinned");
 
@@ -236,7 +254,7 @@ router.post("/sign-up", async (req,res)=>{
   const {email,username,password} = req.body;
   const hashPassword = await bcrypt.hash(password,10);
   await pool.query("INSERT INTO users (username,email,password) VALUES($1,$2,$3)",[username,email,hashPassword]);
-  res.redirect("/login")
+  res.redirect("/login");
 })
 
 // login
@@ -251,24 +269,24 @@ router.post("/login", async (req,res) =>{
     return res.send("User Not Found!");
   }
   const user = result.rows[0];
-  console.log(user);
+  // console.log(user);
   if(username!==user.username){
     // console.log(username);
     // console.log(user.username);
     return res.send("Incorrect Username!");
   }
   const isMatch = await bcrypt.compare(password,user.password);
-  console.log(isMatch);
-  console.log(bcrypt.password);
+  // console.log(isMatch);
+  // console.log(bcrypt.password);
   if(!isMatch){
     return res.send("Incorrect Password");
   }
   req.session.useId = user.id;
   // console.log(user.id)
-  console.log(req.session.useId)
+  // console.log(req.session.useId)
 
   res.redirect("/home");
-})
+});
 
 //logOut
 
@@ -276,6 +294,26 @@ router.post("/login", async (req,res) =>{
 router.get("/logout",(req,res)=>{
   req.session.destroy();
   res.redirect("/");
-})
+});
+
+//Search box
+router.get("/search",isAuthenticated, async(req,res)=>{
+  try{
+    const query = req.query.query;
+    const page = parseInt(req.query.page) || 1 ;
+    console.log(page);
+    const limit = 5;
+    const offset = (page-1)*limit;
+    const countResult = await pool.query("SELECT COUNT(*) FROM blogs");
+    const totalblogs = parseInt(countResult.rows[0].count);
+    const totalpages = Math.ceil(totalblogs/limit);
+    const result = await pool.query(`SELECT * FROM blogs WHERE title ILIKE $1 OR content ILIKE $1 ORDER BY created_at DESC LIMIT $2 OFFSET $3`,[`%${query}%`,limit,offset]);
+    res.render("blogs",{blogs:result.rows,searchQuery:query,currentPage:page,totalpages:totalpages});
+  } catch(err) {
+    console.error(err);
+    res.send("Error Searching blogs");
+  }
+});
+
 
 export default router;
